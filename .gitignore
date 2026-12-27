@@ -424,3 +424,38 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+# =================================
+# KRIKBUZZ LIVE SECURITY
+# =================================
+
+# Application secrets and configuration
+appsettings.Development.json
+secrets.json
+**/secrets.json
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Angular build files
+dist/
+.angular/
+
+# Database files
+*.mdf
+*.ldf
+*.ndf
+
+# Additional generated files
+bin/
+obj/
+.vs/
+node_modules/
+# Local database and user secrets
+*.db
+*.sqlite
+Properties/PublishProfiles/
+# Private local configuration
+appsettings.*.json
+!appsettings.json
