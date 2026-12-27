@@ -1,0 +1,329 @@
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">🏏 Krikbuzz <span>LIVE</span></div>
+
+    @if (loggedInUser()) {
+      <div>
+        <span>Welcome, {{ loggedInUser() }}</span>
+        <button class="login-btn" (click)="logoutUser()">Logout</button>
+      </div>
+    } @else {
+      <button class="login-btn" (click)="openLogin()">Login</button>
+    }
+  </header>
+
+  <main class="container">
+
+    <!-- WELCOME -->
+    <section class="welcome">
+      <p class="eyebrow">YOUR LIVE CRICKET CENTRE</p>
+      <h1>Every ball.<br />Every moment.</h1>
+      <p class="subtitle">
+        Follow the action, predict the next ball and enjoy the game.
+      </p>
+    </section>
+
+    <!-- MATCH SCOREBOARD -->
+    <section class="match-card">
+      <div class="match-heading">
+        <span class="live-dot"></span>
+        LIVE MATCH
+        <span class="match-type">T20 • 1st Innings</span>
+      </div>
+
+      <div class="teams">
+        <div class="team">
+          <div class="flag">🇮🇳</div>
+          <h2>India</h2>
+          <p class="score">{{ totalRuns() }}/{{ totalWickets() }}</p>
+          <p class="overs">{{ overs() }} Overs</p>
+        </div>
+
+        <div class="vs">VS</div>
+
+        <div class="team">
+          <div class="flag">🇦🇺</div>
+          <h2>Australia</h2>
+          <p class="score">Yet to bat</p>
+          <p class="overs">Target: 187</p>
+        </div>
+      </div>
+
+      <div class="match-footer">
+        <p>India needs a strong finish!</p>
+        <span>Demo Score</span>
+      </div>
+    </section>
+
+    <!-- MATCH STATISTICS -->
+    <section class="stats">
+      <div class="stat-card">
+        <p>Run Rate</p>
+        <h2>{{ runRate() }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Required Rate</p>
+        <h2>—</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Wickets</p>
+        <h2>{{ totalWickets() }}</h2>
+      </div>
+    </section>
+
+    <!-- COMMENTARY AND PREDICTION -->
+    <section class="content-grid">
+
+      <!-- LIVE COMMENTARY -->
+      <div class="panel">
+        <h2>Ball-by-ball commentary</h2>
+
+        @if (liveBalls().length > 0) {
+          @for (ball of liveBalls(); track ball.id) {
+            <div class="ball">
+              <span class="ball-number">
+                {{ ball.overNumber }}.{{ ball.ballNumber }}
+              </span>
+
+              <p>
+                @if (ball.isWicket) {
+                  <strong>WICKET!</strong>
+                }
+                @else if (ball.runsScored === 4) {
+                  <strong>FOUR!</strong>
+                }
+                @else if (ball.runsScored === 6) {
+                  <strong>SIX!</strong>
+                }
+                @else if (ball.runsScored === 0) {
+                  <strong>DOT BALL!</strong>
+                }
+                @else {
+                  <strong>{{ ball.runsScored }} RUN(S)</strong>
+                }
+
+                {{ ball.commentary }}
+              </p>
+            </div>
+          }
+        } @else {
+          <div class="ball">
+            <span class="ball-number">18.2</span>
+            <p><strong>FOUR!</strong> Beautiful shot through the covers.</p>
+          </div>
+
+          <div class="ball">
+            <span class="ball-number">18.1</span>
+            <p>Single taken. Good running between the wickets.</p>
+          </div>
+
+          <div class="ball">
+            <span class="ball-number">18.0</span>
+            <p>Dot ball. The bowler keeps it tight.</p>
+          </div>
+        }
+      </div>
+
+      <!-- PREDICTION -->
+      <div class="panel prediction">
+        <h2>🔮 Predict the next ball</h2>
+        <p>What will happen next?</p>
+
+        <div class="prediction-options">
+
+          <button
+            [class.selected]="selectedPrediction() === '0 Runs'"
+            (click)="selectPrediction('0 Runs')">
+            0 Runs
+          </button>
+
+          <button
+            [class.selected]="selectedPrediction() === '1 Run'"
+            (click)="selectPrediction('1 Run')">
+            1 Run
+          </button>
+
+          <button
+            [class.selected]="selectedPrediction() === '2 Runs'"
+            (click)="selectPrediction('2 Runs')">
+            2 Runs
+          </button>
+
+          <button
+            [class.selected]="selectedPrediction() === '3 Runs'"
+            (click)="selectPrediction('3 Runs')">
+            3 Runs
+          </button>
+
+          <button
+            [class.selected]="selectedPrediction() === '4 Runs'"
+            (click)="selectPrediction('4 Runs')">
+            4 Runs
+          </button>
+
+          <button
+            [class.selected]="selectedPrediction() === '6 Runs'"
+            (click)="selectPrediction('6 Runs')">
+            6 Runs
+          </button>
+
+          <button
+            [class.selected]="selectedPrediction() === 'Wicket'"
+            (click)="selectPrediction('Wicket')">
+            Wicket
+          </button>
+
+        </div>
+
+        <button
+          class="submit-prediction"
+          [disabled]="!selectedPrediction()"
+          (click)="submitPrediction()">
+          Submit Prediction
+        </button>
+
+        <!-- PREDICTION RESULT -->
+        @if (submittedPrediction()) {
+
+          @if (predictionSuccess()) {
+            <p class="prediction-result">
+              ✅ Prediction submitted successfully!
+              <br />
+              Your prediction:
+              <strong>{{ submittedPrediction() }}</strong>
+            </p>
+          } @else {
+            <p class="prediction-result">
+              ❌ {{ submittedPrediction() }}
+            </p>
+          }
+
+        }
+
+      </div>
+    </section>
+
+    <!-- ASK AI -->
+    <section class="panel ai-panel">
+      <h2>🤖 Ask the Match AI</h2>
+
+      <p>
+        Have a question about the match?
+        Ask our AI cricket assistant.
+      </p>
+
+      <div class="ask-row">
+        <input
+          type="text"
+          placeholder="Example: Who is batting now?"
+        />
+        <button>Ask AI</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    🏏 Krikbuzz Live — Your cricket, your moments.
+  </footer>
+
+  <!-- LOGIN POPUP -->
+  @if (showLogin()) {
+    <div class="login-overlay">
+      <div class="login-box">
+
+        <button class="close-btn" (click)="closeLogin()">✕</button>
+
+        <h2>🏏 Krikbuzz Login</h2>
+        <p>Welcome back! Login to continue.</p>
+
+        <input
+          type="email"
+          placeholder="Enter your email"
+          [value]="loginEmail()"
+          (input)="loginEmail.set($any($event.target).value)"
+        />
+
+        <input
+          type="password"
+          placeholder="Enter your password"
+          [value]="loginPassword()"
+          (input)="loginPassword.set($any($event.target).value)"
+        />
+
+        <button class="login-submit" (click)="loginUser()">
+          Login
+        </button>
+
+        @if (authMessage()) {
+          <p [style.color]="authError() ? 'red' : 'green'">
+            {{ authMessage() }}
+          </p>
+        }
+
+        <p class="register-text">
+          Don't have an account?
+          <button (click)="openRegister()">Register</button>
+        </p>
+
+      </div>
+    </div>
+  }
+
+  <!-- REGISTRATION POPUP -->
+  @if (showRegister()) {
+    <div class="login-overlay">
+      <div class="login-box">
+
+        <button class="close-btn" (click)="closeRegister()">✕</button>
+
+        <h2>🏏 Create Account</h2>
+        <p>Join Krikbuzz LIVE!</p>
+
+        <input
+          type="text"
+          placeholder="Enter your name"
+          [value]="displayName()"
+          (input)="displayName.set($any($event.target).value)"
+        />
+
+        <input
+          type="email"
+          placeholder="Enter your email"
+          [value]="registerEmail()"
+          (input)="registerEmail.set($any($event.target).value)"
+        />
+
+        <input
+          type="password"
+          placeholder="Create password"
+          [value]="registerPassword()"
+          (input)="registerPassword.set($any($event.target).value)"
+        />
+
+        <button class="login-submit" (click)="registerUser()">
+          Register
+        </button>
+
+        @if (authMessage()) {
+          <p [style.color]="authError() ? 'red' : 'green'">
+            {{ authMessage() }}
+          </p>
+        }
+
+        <p class="register-text">
+          Already have an account?
+          <button (click)="openLogin()">Login</button>
+        </p>
+
+      </div>
+    </div>
+  }
+
+</div>
